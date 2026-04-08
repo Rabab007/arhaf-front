@@ -4,7 +4,7 @@ import { useLang } from '../context/LangContext';
 import { useApp } from '../context/AppContext';
 import { Orb, Field } from '../components/UI';
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://arhaf-production.up.railway.app";
 
 const validEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
