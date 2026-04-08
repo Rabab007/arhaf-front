@@ -18,49 +18,56 @@ export function Login() {
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async () => {
-  setErr('');
+    setErr('');
 
-  if (!email || !pass) {
-    setErr(t.err_fill);
-    return;
-  }
-
-  if (!validEmail(email)) {
-    setErr(t.err_email);
-    return;
-  }
-
-  try {
-    const res = await fetch("https://arhaf-production.up.railway.app/api/login/", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        username: email,
-        password: pass,
-      }),
-    });
-
-    if (!res.ok) {
-      throw new Error("Login failed");
+    if (!email || !pass) {
+      setErr(t.err_fill);
+      return;
     }
 
-    const data = await res.json();
+    if (!validEmail(email)) {
+      setErr(t.err_email);
+      return;
+    }
 
-    login({
-      name: email.split('@')[0],
-      email,
-      access: data.access, // 🔥 هذا المهم
-    });
+    try {
+      setLoading(true);
 
-    showToast(t.ok_login, 'tok');
-    navigate('home');
+      const res = await fetch(`${API_URL}/api/login/`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          username: email,
+          password: pass,
+        }),
+      });
 
-  } catch (err) {
-    setErr("فشل تسجيل الدخول");
-  }
-};
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        throw new Error(
+          data.detail ||
+          data.non_field_errors?.[0] ||
+          "فشل تسجيل الدخول. تأكدي من البريد وكلمة المرور."
+        );
+      }
+
+      login({
+        name: email.split('@')[0],
+        email,
+        access: data.access,
+      });
+
+      showToast(t.ok_login, 'tok');
+      navigate('home');
+    } catch (error) {
+      setErr(error.message || "فشل تسجيل الدخول");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="auth-scr">
@@ -152,13 +159,19 @@ export function Register() {
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(data.detail || "Registration failed");
+        throw new Error(
+          data.username?.[0] ||
+          data.email?.[0] ||
+          data.password?.[0] ||
+          data.detail ||
+          "فشل إنشاء الحساب"
+        );
       }
 
       showToast(t.ok_reg, 'tok');
       navigate('login');
     } catch (error) {
-      setErr("فشل إنشاء الحساب. قد يكون البريد مستخدم مسبقًا.");
+      setErr(error.message || "فشل إنشاء الحساب");
     } finally {
       setLoading(false);
     }
