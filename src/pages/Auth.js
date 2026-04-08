@@ -164,7 +164,7 @@ export function Register() {
           data.email?.[0] ||
           data.password?.[0] ||
           data.detail ||
-          "فشل ابوو إنشاء الحساب"
+          "فشل إنشاء الحساب"
         );
       }
 
